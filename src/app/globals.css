@@ -56,3 +56,77 @@ body {
 .prose-game img {
   border-radius: 0.75rem;
 }
+
+/* ---------- Blog ---------- */
+
+/* A strip of property colours, like the edge of a Monopoly board. */
+.board-edge {
+  background: linear-gradient(
+    90deg,
+    #8b4513 0 12.5%,
+    #7fd1f0 12.5% 25%,
+    #d63384 25% 37.5%,
+    #f28c28 37.5% 50%,
+    #d4001a 50% 62.5%,
+    #f5c518 62.5% 75%,
+    #1f9d55 75% 87.5%,
+    #1d4ed8 87.5% 100%
+  );
+}
+
+/* Faint board-grid texture for dark headers. */
+.board-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Lead paragraph and drop cap on articles. */
+.prose-article > .contents:first-child > p:first-child {
+  font-size: 1.25em;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+.prose-article > .contents:first-child > p:first-child::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  line-height: 0.85;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--color-brand);
+}
+.prose-article h2 {
+  position: relative;
+  padding-top: 1.25rem;
+}
+.prose-article h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--accent, var(--color-brand));
+}
+.prose-article blockquote {
+  border-left-color: var(--accent, var(--color-brand));
+  background: var(--color-paper);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.75rem 1.25rem;
+  font-style: normal;
+}
+.prose-article blockquote p::before,
+.prose-article blockquote p::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+html {
+  scroll-behavior: smooth;
+}
