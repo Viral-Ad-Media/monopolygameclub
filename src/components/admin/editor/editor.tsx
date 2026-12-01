@@ -70,7 +70,7 @@ type Tab = "post" | "block" | "seo";
 export function Editor(props: EditorProps) {
   const router = useRouter();
   const [post, setPost] = useState(props.post);
-  const [blocks, setBlocks] = useState<Block[]>(() => parseBlocks(props.post.body));
+  const [blocks, setBlocks] = useState<Block[]>(() => parseBlocks(props.post.body).map((b, i) => ({ ...b, id: `init${i}` })));
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("post");
   const [sidebar, setSidebar] = useState(true);

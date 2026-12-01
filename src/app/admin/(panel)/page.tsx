@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, desc, eq, lt, ne } from "drizzle-orm";
+import { and, count, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { comment, post } from "@/db/schema";
 import { Notice, ScorePill, ScoreRing, fmtDate, sp } from "@/components/admin/ui";
@@ -51,7 +51,6 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
     .where(and(eq(post.type, "post"), eq(post.status, "draft"), eq(post.authorId, user.id)))
     .orderBy(desc(post.updatedAt))
     .limit(3);
-  void lt;
 
   return (
     <>

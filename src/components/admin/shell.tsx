@@ -54,10 +54,16 @@ export function AdminShell({
   const [open, setOpen] = useState(false);
   useEffect(() => {
     try {
+      // Read the saved preference after hydration so server and client HTML match.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFolded(localStorage.getItem("wpa-folded") === "1");
     } catch {}
   }, []);
-  useEffect(() => setOpen(false), [path]);
+  const [lastPath, setLastPath] = useState(path);
+  if (path !== lastPath) {
+    setLastPath(path);
+    setOpen(false);
+  }
   const toggleFold = () => {
     setFolded((f) => {
       try {

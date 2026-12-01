@@ -193,14 +193,14 @@ export async function PostsList({
                       <div className="wpa-row-actions">
                         {isTrash ? (
                           <>
-                            <button type="submit" name="id" value={r.id} formAction={restoreOne}>Restore</button>
-                            <span className="danger"><ConfirmButton message="Delete permanently? This can't be undone." name="id" value={String(r.id)} formAction={deleteOne}>Delete Permanently</ConfirmButton></span>
+                            <button type="submit" formAction={restoreOne.bind(null, r.id)}>Restore</button>
+                            <span className="danger"><ConfirmButton message="Delete permanently? This can't be undone." formAction={deleteOne.bind(null, r.id)}>Delete Permanently</ConfirmButton></span>
                           </>
                         ) : (
                           <>
                             <Link href={edit}>Edit</Link>
                             <Link href={`${edit}/revisions`}>Revisions</Link>
-                            <span className="danger"><button type="submit" name="id" value={r.id} formAction={trashOne}>Trash</button></span>
+                            <span className="danger"><button type="submit" formAction={trashOne.bind(null, r.id)}>Trash</button></span>
                             {r.status === "published" ? <a href={`/${r.slug}`} target="_blank">View</a> : <Link href={`/admin/preview/${r.id}`} target="_blank">Preview</Link>}
                           </>
                         )}
@@ -246,21 +246,24 @@ function FilterSelect({ name, value, options }: { name: string; value: string; o
   );
 }
 
-async function trashOne(fd: FormData) {
+async function trashOne(id: number, fd: FormData) {
   "use server";
   fd.delete("ids");
+  fd.set("id", String(id));
   fd.set("action", "trash");
   await bulkPosts(fd);
 }
-async function restoreOne(fd: FormData) {
+async function restoreOne(id: number, fd: FormData) {
   "use server";
   fd.delete("ids");
+  fd.set("id", String(id));
   fd.set("action", "restore");
   await bulkPosts(fd);
 }
-async function deleteOne(fd: FormData) {
+async function deleteOne(id: number, fd: FormData) {
   "use server";
   fd.delete("ids");
+  fd.set("id", String(id));
   fd.set("action", "delete");
   await bulkPosts(fd);
 }
