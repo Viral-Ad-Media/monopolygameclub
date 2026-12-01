@@ -6,10 +6,16 @@ excerpt: How to play Catan, from building the island and the opening placement t
 coverImage: /images/catan-game.jpg
 coverAlt: A game of Catan in progress with roads and settlements on the board
 publishedAt: 2020-10-21
-seoTitle: "How to Play Catan: Rules and Winning Strategy"
-seoDescription: Learn how to play Catan, including setup, resources, building costs, the robber, trading and development cards, plus strategy tips to win.
+seoTitle: "How to Play Catan: Rules and 7 Proven Tips to Win"
+seoDescription: "Learn how to play Catan: setup, resources, building costs, the robber and development cards, plus 7 proven Catan strategy tips to reach 10 points first."
+focusKeyword: catan
+secondaryKeywords: "catan strategy, settlers of catan"
 ---
 Catan is a game about building, trading and a little bit of luck. Three or four players settle an island, collect resources from the land around their settlements and race to **10 victory points**. Here's how it works and how to win.
+
+Klaus Teuber designed the game in 1995, when it was called The Settlers of Catan. It became one of the best-selling modern board games, with tens of millions of copies sold. You can read about [its history on Wikipedia](https://en.wikipedia.org/wiki/Catan). A game takes 60 to 90 minutes, and it's a great first step into modern board games after Monopoly.
+
+![Catan board with roads, settlements and number tokens on the hex tiles](/images/catan.jpg "A game of Catan mid-way through, with roads stretching across the island.")
 
 ## Building the island
 
@@ -72,7 +78,7 @@ There's no tile numbered 7, but 7 is the most common roll. When someone rolls a 
 
 The first player to reach **10 victory points** on their turn wins.
 
-## Strategy tips
+## 7 Catan strategy tips
 
 - **Spread your numbers.** In setup, choose spots that touch high-probability numbers (5, 6, 8, 9) and don't rely on a single number.
 - **Brick and lumber early, ore and grain late.** Roads and settlements need brick and lumber. Cities and development cards need ore and grain. Plan for both.
@@ -80,5 +86,25 @@ The first player to reach **10 victory points** on their turn wins.
 - **Cities double your income.** Upgrading is often better than building new settlements once space is tight.
 - **Trade generously early.** Players remember who's easy to deal with, and the game moves faster.
 - **Hide your strength.** Hidden victory point cards help you avoid becoming the robber's favourite target.
+- **Watch the leader.** Count everyone's visible points. When one player gets close to 10, stop trading with them and put the robber on their best tile.
+
+## Common beginner mistakes
+
+- **Building too many roads.** Roads score nothing on their own. Build them to reach new settlement spots, not just to chase Longest Road.
+- **Holding too many cards.** Eight or more cards in your hand is a gift to the next player who rolls a 7. Spend or trade before you end your turn.
+- **Ignoring development cards.** Knights protect you from the robber and can win you Largest Army. A few cards bought mid-game often decide close games.
+- **Picking only one resource.** A start that gives you lots of ore but no brick can stall for many turns. Balance matters more than one big number.
+
+## Playing with two players or more than four
+
+The base game is made for three or four players. For two, many families use the official "Friendly Robber" style house rules or try the two-player card game, Rivals for Catan. For five or six players, buy the 5-6 player extension. It adds extra tiles and a special building phase so nobody waits too long between turns.
+
+## Catan vs Monopoly
+
+Both games are about trading and building, but they feel very different. In Monopoly, players are knocked out one by one. In Catan, nobody is eliminated, so everyone stays in until the end. Trading is also more frequent, since every player needs resources they can't produce. If your family enjoys the deals in our [Monopoly trading strategy guide](/monopoly-trading-strategy), you'll love the table talk in Catan.
+
+## Final thoughts on Catan
+
+Catan rewards good planning more than lucky rolls. Start on high-probability numbers, balance your resources, and upgrade to cities when space runs out. Use these Catan strategy tips in your next game of Settlers of Catan, and you'll reach 10 points far more often.
 
 Find more guides in our [Catan section](/catan).

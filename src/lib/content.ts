@@ -1,13 +1,16 @@
 import "server-only";
-import { and, asc, desc, eq, lte } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { category, post } from "@/db/schema";
+import { affiliateProduct, category, comment, post, postTag, tag } from "@/db/schema";
 
 export const CONTENT_TAG = "content";
 
 const publishedNow = () =>
   and(eq(post.status, "published"), lte(post.publishedAt, new Date()));
+
+/** Published blog posts only (not pages). */
+const publishedPosts = () => and(publishedNow(), eq(post.type, "post"));
 
 const listFields = {
   id: post.id,
@@ -39,7 +42,7 @@ export async function getLatestPosts(limit = 100) {
     .select(listFields)
     .from(post)
     .leftJoin(category, eq(post.categoryId, category.id))
-    .where(publishedNow())
+    .where(publishedPosts())
     .orderBy(desc(post.publishedAt))
     .limit(limit);
 }
@@ -52,7 +55,7 @@ export async function getPostsInCategory(categoryId: number) {
     .select(listFields)
     .from(post)
     .leftJoin(category, eq(post.categoryId, category.id))
-    .where(and(publishedNow(), eq(post.categoryId, categoryId)))
+    .where(and(publishedPosts(), eq(post.categoryId, categoryId)))
     .orderBy(desc(post.publishedAt));
 }
 
@@ -85,4 +88,38 @@ export async function getAllSlugs() {
     .select({ slug: category.slug, updatedAt: category.updatedAt })
     .from(category);
   return [...cats, ...posts];
+}
+
+/** Affiliate products for [product id=N] shortcodes. */
+export async function getProductsByIds(ids: number[]) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CONTENT_TAG);
+  const unique = [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))];
+  if (!unique.length) return [];
+  return db.select().from(affiliateProduct).where(inArray(affiliateProduct.id, unique));
+}
+
+/** Approved comments on a post, oldest first. */
+export async function getApprovedComments(postId: number) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CONTENT_TAG);
+  return db
+    .select({ id: comment.id, parentId: comment.parentId, authorName: comment.authorName, authorUrl: comment.authorUrl, content: comment.content, createdAt: comment.createdAt })
+    .from(comment)
+    .where(and(eq(comment.postId, postId), eq(comment.status, "approved")))
+    .orderBy(asc(comment.createdAt));
+}
+
+export async function getPostTags(postId: number) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CONTENT_TAG);
+  return db
+    .select({ slug: tag.slug, name: tag.name })
+    .from(postTag)
+    .innerJoin(tag, eq(postTag.tagId, tag.id))
+    .where(eq(postTag.postId, postId))
+    .orderBy(asc(tag.name));
 }

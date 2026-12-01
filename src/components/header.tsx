@@ -1,21 +1,20 @@
 import Link from "next/link";
-import { getCategories } from "@/lib/content";
+import { getSettings } from "@/lib/options";
 import { Logo } from "./logo";
 
 export async function Header() {
-  const categories = await getCategories();
-  const featured = categories.filter((c) => ["monopoly", "chess", "catan", "scrabble"].includes(c.slug));
+  const { menus } = await getSettings();
+  const items = menus.header.filter((i) => i.href !== "/blog");
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Logo />
         <nav className="hidden items-center gap-1 text-sm font-semibold md:flex" aria-label="Main">
-          {featured.map((c) => (
-            <Link key={c.slug} href={`/${c.slug}`} className="rounded-md px-3 py-2 hover:bg-white">
-              {c.name}
+          {items.map((i) => (
+            <Link key={i.href + i.label} href={i.href} className="rounded-md px-3 py-2 hover:bg-white">
+              {i.label}
             </Link>
           ))}
-          <Link href="/#games" className="rounded-md px-3 py-2 hover:bg-white">All games</Link>
           <Link href="/blog" className="ml-2 rounded-md bg-ink px-4 py-2 text-white hover:bg-brand">
             Blog
           </Link>
@@ -29,9 +28,9 @@ export async function Header() {
             aria-label="Mobile"
           >
             <Link href="/blog" className="rounded-md px-3 py-2 hover:bg-cream">Blog</Link>
-            {categories.map((c) => (
-              <Link key={c.slug} href={`/${c.slug}`} className="rounded-md px-3 py-2 hover:bg-cream">
-                {c.name}
+            {items.map((i) => (
+              <Link key={i.href + i.label} href={i.href} className="rounded-md px-3 py-2 hover:bg-cream">
+                {i.label}
               </Link>
             ))}
           </nav>
