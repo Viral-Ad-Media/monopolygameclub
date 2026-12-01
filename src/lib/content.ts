@@ -29,14 +29,14 @@ export type PostListItem = Awaited<ReturnType<typeof getLatestPosts>>[number];
 
 export async function getCategories() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CONTENT_TAG);
   return db.select().from(category).orderBy(asc(category.sortOrder), asc(category.name));
 }
 
 export async function getLatestPosts(limit = 100) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CONTENT_TAG);
   return db
     .select(listFields)
@@ -49,7 +49,7 @@ export async function getLatestPosts(limit = 100) {
 
 export async function getPostsInCategory(categoryId: number) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CONTENT_TAG);
   return db
     .select(listFields)
@@ -62,7 +62,7 @@ export async function getPostsInCategory(categoryId: number) {
 /** Resolves a top-level slug to either a published post or a game category. */
 export async function getBySlug(slug: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CONTENT_TAG);
   const [p] = await db
     .select({ post, category })
@@ -78,7 +78,7 @@ export async function getBySlug(slug: string) {
 
 export async function getAllSlugs() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CONTENT_TAG);
   const posts = await db
     .select({ slug: post.slug, updatedAt: post.updatedAt })
