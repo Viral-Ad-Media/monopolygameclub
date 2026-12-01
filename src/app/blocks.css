@@ -1,0 +1,27 @@
+/* Styles for blocks made in the admin editor (gallery, columns, buttons, embeds). */
+.mgc-gallery { display: grid; gap: 0.75rem; margin: 1.75em 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mgc-gallery p { display: contents; }
+.mgc-gallery img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; margin: 0 !important; border-radius: 0.75rem; }
+@media (min-width: 640px) {
+  .mgc-gallery.mgc-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mgc-gallery.mgc-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mgc-gallery.mgc-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mgc-gallery.mgc-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.mgc-gallery.mgc-cols-1 { grid-template-columns: 1fr; }
+.mgc-columns { display: grid; gap: 1.5rem; margin: 1.75em 0; }
+@media (min-width: 768px) {
+  .mgc-columns.mgc-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mgc-columns.mgc-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mgc-columns.mgc-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.mgc-column > :first-child { margin-top: 0; }
+.mgc-buttons { display: flex; margin: 1.5em 0; }
+.mgc-align-center { justify-content: center; }
+.mgc-align-right { justify-content: flex-end; }
+.mgc-button { display: inline-block; border-radius: 0.6rem; padding: 0.7rem 1.4rem; font-weight: 700; text-decoration: none !important; transition: transform 0.15s; }
+.mgc-button:hover { transform: translateY(-1px); }
+.mgc-button-primary { background: var(--color-brand, #d4001a); color: #fff !important; box-shadow: 0 3px 0 var(--color-brand-dark, #a30014); }
+.mgc-button-outline { border: 2px solid currentColor; color: var(--color-ink, #1c1917) !important; }
+.mgc-embed { position: relative; aspect-ratio: 16 / 9; margin: 1.75em 0; overflow: hidden; border-radius: 0.75rem; background: #000; }
+.mgc-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

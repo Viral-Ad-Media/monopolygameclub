@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./blocks.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const archivo = Archivo_Black({

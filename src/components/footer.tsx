@@ -1,38 +1,70 @@
 import Link from "next/link";
-import { getCategories } from "@/lib/content";
+import { getCategories, getLatestPosts } from "@/lib/content";
+import { getSettings, type Widget } from "@/lib/options";
 import { site } from "@/lib/site";
 import { Logo } from "./logo";
 
+const linkCls = "hover:text-white";
+
+async function FooterWidget({ w }: { w: Widget }) {
+  let body: React.ReactNode = null;
+  if (w.type === "text") {
+    body = <p className="whitespace-pre-line text-sm leading-relaxed">{w.text}</p>;
+  } else if (w.type === "links") {
+    body = (
+      <ul className="space-y-1.5 text-sm">
+        {w.links.map((l) => <li key={l.href + l.label}><Link href={l.href} className={linkCls}>{l.label}</Link></li>)}
+      </ul>
+    );
+  } else if (w.type === "games") {
+    const categories = await getCategories();
+    body = (
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+        {categories.map((c) => <li key={c.slug}><Link href={`/${c.slug}`} className={linkCls}>{c.name}</Link></li>)}
+      </ul>
+    );
+  } else if (w.type === "recent") {
+    const posts = await getLatestPosts(w.count);
+    body = (
+      <ul className="space-y-1.5 text-sm">
+        {posts.map((p) => <li key={p.slug}><Link href={`/${p.slug}`} className={linkCls}>{p.title}</Link></li>)}
+      </ul>
+    );
+  }
+  return (
+    <div>
+      {w.title && <h2 className="mb-3 font-display text-white">{w.title}</h2>}
+      {body}
+    </div>
+  );
+}
+
 export async function Footer() {
   "use cache";
-  const categories = await getCategories();
+  const settings = await getSettings();
+  const widgets = settings.widgets.footer;
+  const cols = widgets.length + (settings.menus.footer.length ? 1 : 0);
+  const grid = cols >= 3 ? "md:grid-cols-[1.4fr_1fr_1fr_1fr]" : cols === 2 ? "md:grid-cols-[1.4fr_1fr_1fr]" : "md:grid-cols-[1.4fr_1fr]";
   return (
     <footer className="mt-20 border-t-4 border-brand bg-ink text-stone-300">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className={`mx-auto grid max-w-6xl gap-10 px-4 py-12 ${grid}`}>
         <div className="space-y-4">
           <div className="inline-block rounded-xl bg-cream p-3">
             <Logo />
           </div>
-          <p className="max-w-sm text-sm leading-relaxed">{site.description}</p>
+          <p className="max-w-sm text-sm leading-relaxed">{settings.general.description || site.description}</p>
         </div>
-        <div>
-          <h2 className="mb-3 font-display text-white">Games</h2>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-            {categories.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/${c.slug}`} className="hover:text-white">{c.name}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 className="mb-3 font-display text-white">Club</h2>
-          <ul className="space-y-1.5 text-sm">
-            <li><Link href="/blog" className="hover:text-white">Blog</Link></li>
-            <li><Link href="/privacy-policy" className="hover:text-white">Privacy policy</Link></li>
-            <li><Link href="/sitemap.xml" className="hover:text-white">Sitemap</Link></li>
-          </ul>
-        </div>
+        {widgets.map((w, i) => <FooterWidget key={i} w={w} />)}
+        {settings.menus.footer.length > 0 && (
+          <div>
+            <h2 className="mb-3 font-display text-white">Club</h2>
+            <ul className="space-y-1.5 text-sm">
+              {settings.menus.footer.map((l) => (
+                <li key={l.href + l.label}><Link href={l.href} className={linkCls}>{l.label}</Link></li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-stone-400">

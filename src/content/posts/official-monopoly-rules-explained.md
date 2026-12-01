@@ -6,10 +6,16 @@ excerpt: A plain-English guide to the official Monopoly rules, from setup and bu
 coverImage: /images/official-monopoly-rules.jpg
 coverAlt: Monopoly board with money, houses and dice
 publishedAt: 2026-07-14
-seoTitle: Official Monopoly Rules Explained | Monopoly Game Club
-seoDescription: Learn the official Monopoly rules in plain English, including auctions, building, jail, mortgages and bankruptcy, and the house rules people mistake for real ones.
+seoTitle: "Official Monopoly Rules Explained: 7 Mistakes to Avoid"
+seoDescription: "Learn the official Monopoly rules in plain English: auctions, building, jail, mortgages and bankruptcy, and the house rules people mistake for real ones."
+focusKeyword: monopoly rules
+secondaryKeywords: "official monopoly rules"
 ---
-Ask five families how Monopoly works and you'll get five different answers. Most of us learned from older siblings, and over the years "rules" like money on Free Parking crept in. This guide covers the **official rules** from the standard edition so you can settle the argument.
+Ask five families how Monopoly works and you'll get five different answers. Most of us learned from older siblings, and over the years "rules" like money on Free Parking crept in. This guide covers the **official Monopoly rules** from the standard edition so you can settle the argument.
+
+The Monopoly rules below follow the current US edition published by Hasbro. UK and other editions use different street names and currency, but the rules are the same.
+
+![Monopoly board with money, houses and dice set up using the official Monopoly rules](/images/official-monopoly-rules.jpg "Everything you need to play by the official Monopoly rules.")
 
 ## Setting up
 
@@ -27,7 +33,7 @@ Every time you **land on or pass GO**, collect $200 from the bank. Landing exact
 
 ## Buying property
 
-When you land on an unowned property, you can buy it from the bank for the price printed on the board.
+Under the Monopoly rules, when you land on an unowned property, you can buy it from the bank for the price printed on the board.
 
 If you don't want it, the Banker **auctions it** immediately. Every player can bid, including the player who declined, and bidding can start at any price. This is the most commonly skipped official rule, and it makes a big difference. Auctions put more property into play sooner, which makes the game faster.
 
@@ -63,7 +69,7 @@ If you fail to roll doubles on your third turn, you must pay $50 and then move b
 
 ## Free Parking
 
-Officially, **nothing happens** on Free Parking. It's just a free resting place. Taxes and fines go to the bank, not to the middle of the board. The Free Parking jackpot is the most popular [house rule](/best-monopoly-house-rules) in the world, and it's a big reason family games can drag on for hours.
+This is the most misunderstood of all the Monopoly rules. Officially, **nothing happens** on Free Parking. It's just a free resting place. Taxes and fines go to the bank, not to the middle of the board. The Free Parking jackpot is the most popular [house rule](/best-monopoly-house-rules) in the world, and it's a big reason family games can drag on for hours.
 
 ## Taxes
 
@@ -72,7 +78,7 @@ Officially, **nothing happens** on Free Parking. It's just a free resting place.
 
 ## Mortgages
 
-If you need cash, you can **mortgage** an unimproved property to the bank for the mortgage value printed on its deed, which is half its price. You must sell any houses on that colour group back to the bank first, at half what you paid. To lift a mortgage, pay the mortgage value plus **10% interest**.
+The Monopoly rules give you a way to raise money without selling. If you need cash, you can **mortgage** an unimproved property to the bank for the mortgage value printed on its deed, which is half its price. You must sell any houses on that colour group back to the bank first, at half what you paid. To lift a mortgage, pay the mortgage value plus **10% interest**.
 
 ## Trading
 
@@ -87,7 +93,7 @@ If you owe more than you can pay, even after selling buildings and mortgaging pr
 
 The last player left in the game wins.
 
-## Quick reference: rules people get wrong
+## Quick reference: 7 Monopoly rules people get wrong
 
 | Common belief | Official rule |
 | --- | --- |
@@ -96,3 +102,17 @@ The last player left in the game wins.
 | Unbought property stays with the bank | It's auctioned straight away |
 | You can't collect rent from jail | You can |
 | You must go around the board once before buying | You can buy on your first trip |
+| Players can lend each other money | Only property, cash and cards can be traded, no loans |
+| Landing on the Jail square sends you to jail | You're "just visiting" |
+
+## How long does a game take?
+
+Played with the official Monopoly rules, most games finish in 60 to 90 minutes. Auctions put property into play quickly, so players complete sets sooner and bankruptcies follow. Family games that last three or four hours usually include house rules like the Free Parking jackpot or no auctions.
+
+If you want an even shorter game, the rulebook includes a **short game** variation. Each player is dealt two properties at the start, hotels need only three houses, and the game ends when the second player goes bankrupt. The richest player wins.
+
+You can download the current rulebook from [Hasbro's official instructions site](https://instructions.hasbro.com/en-us/all-instructions?search=monopoly).
+
+## Final thoughts on the official Monopoly rules
+
+The official Monopoly rules make for a faster, fairer and more strategic game than most family versions. Play with auctions, keep Free Parking empty, and remember you can still collect rent from jail. Once you know the real Monopoly rules, put them to work with our [Monopoly strategy tips](/monopoly-strategy-tips-to-win).

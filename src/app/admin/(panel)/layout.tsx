@@ -1,37 +1,36 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { count, eq } from "drizzle-orm";
 import { Suspense } from "react";
+import { db } from "@/db";
+import { comment } from "@/db/schema";
+import { AdminShell } from "@/components/admin/shell";
+import { buildMenu, newLinks } from "@/lib/admin-menu";
+import { getSettingsFresh } from "@/lib/options";
 import { requireUser } from "@/lib/session";
 import { signOut } from "../actions";
 
-export const metadata: Metadata = { title: "Editor", robots: { index: false } };
-
-async function Guard({ children }: { children: React.ReactNode }) {
+async function Shell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const [[pending], settings] = await Promise.all([
+    db.select({ n: count() }).from(comment).where(eq(comment.status, "pending")),
+    getSettingsFresh(),
+  ]);
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-        <nav className="flex gap-4 text-sm font-semibold">
-          <Link href="/admin" className="hover:text-brand">Articles &amp; games</Link>
-          <Link href="/admin/posts/new" className="hover:text-brand">New article</Link>
-          <Link href="/" className="text-muted hover:text-brand">View site ↗</Link>
-        </nav>
-        <form action={signOut} className="flex items-center gap-3 text-sm text-muted">
-          <span>{user.email}</span>
-          <button className="rounded-md border border-line bg-white px-3 py-1.5 font-semibold text-ink hover:border-ink">Sign out</button>
-        </form>
-      </div>
-      <div className="pt-8">{children}</div>
-    </>
+    <AdminShell
+      menu={buildMenu(user.role, pending?.n ?? 0)}
+      siteTitle={settings.general.siteTitle}
+      userName={user.name}
+      newLinks={newLinks(user.role)}
+      signOut={signOut}
+    >
+      {children}
+    </AdminShell>
   );
 }
 
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
-        <Guard>{children}</Guard>
-      </Suspense>
-    </div>
+    <Suspense fallback={<p style={{ padding: 20 }}>Loading…</p>}>
+      <Shell>{children}</Shell>
+    </Suspense>
   );
 }

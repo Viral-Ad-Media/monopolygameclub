@@ -1,59 +1,149 @@
 import Link from "next/link";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { category, post } from "@/db/schema";
-import { formatDate } from "@/lib/site";
+import { comment, post } from "@/db/schema";
+import { Notice, ScorePill, ScoreRing, fmtDate, sp } from "@/components/admin/ui";
+import { QuickDraft } from "@/components/admin/quick-draft";
+import { getSettingsFresh } from "@/lib/options";
+import { can } from "@/lib/roles";
+import { requireUser } from "@/lib/session";
 
-export default async function AdminHome() {
-  const posts = await db
-    .select({ id: post.id, title: post.title, slug: post.slug, status: post.status, publishedAt: post.publishedAt, updatedAt: post.updatedAt, categoryName: category.name })
+export const metadata = { title: "Dashboard" };
+
+export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
+  const user = await requireUser();
+  const q = await searchParams;
+  const settings = await getSettingsFresh();
+  const min = settings.seo.minScore;
+
+  const counts = await db
+    .select({ type: post.type, status: post.status, n: count() })
     .from(post)
-    .leftJoin(category, eq(post.categoryId, category.id))
-    .orderBy(desc(post.updatedAt));
-  const games = await db.select().from(category).orderBy(asc(category.sortOrder));
+    .groupBy(post.type, post.status);
+  const n = (type: string, status: string) => counts.find((c) => c.type === type && c.status === status)?.n ?? 0;
+  const [[approved], [pending]] = await Promise.all([
+    db.select({ n: count() }).from(comment).where(eq(comment.status, "approved")),
+    db.select({ n: count() }).from(comment).where(eq(comment.status, "pending")),
+  ]);
+
+  const recent = await db
+    .select({ id: post.id, title: post.title, slug: post.slug, publishedAt: post.publishedAt, status: post.status })
+    .from(post)
+    .where(and(eq(post.type, "post"), eq(post.status, "published")))
+    .orderBy(desc(post.publishedAt))
+    .limit(6);
+  const recentComments = await db
+    .select({ id: comment.id, authorName: comment.authorName, content: comment.content, status: comment.status, postTitle: post.title, postId: post.id })
+    .from(comment)
+    .innerJoin(post, eq(comment.postId, post.id))
+    .where(ne(comment.status, "trash"))
+    .orderBy(desc(comment.createdAt))
+    .limit(4);
+  const seoRows = await db
+    .select({ id: post.id, title: post.title, score: post.seoScore, kw: post.focusKeyword, status: post.status })
+    .from(post)
+    .where(and(eq(post.type, "post"), ne(post.status, "trash")));
+  const avg = seoRows.length ? Math.round(seoRows.reduce((a, r) => a + r.score, 0) / seoRows.length) : 0;
+  const below = seoRows.filter((r) => r.score < min).sort((a, b) => a.score - b.score);
+  const drafts = await db
+    .select({ id: post.id, title: post.title, updatedAt: post.updatedAt })
+    .from(post)
+    .where(and(eq(post.type, "post"), eq(post.status, "draft"), eq(post.authorId, user.id)))
+    .orderBy(desc(post.updatedAt))
+    .limit(3);
 
   return (
-    <div className="space-y-12">
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="font-display text-2xl">Articles</h1>
-          <Link href="/admin/posts/new" className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white">New article</Link>
+    <>
+      <div className="wpa-heading"><h1>Dashboard</h1></div>
+      {sp(q.denied) && <Notice kind="error" msg="Sorry, you are not allowed to access that page." />}
+      <div className="wpa-welcome">
+        <h2>Welcome to your dashboard, {user.name.split(" ")[0]}!</h2>
+        <p style={{ margin: "8px 0 16px", opacity: 0.9 }}>Write, optimise and publish. Every blog post needs an SEO score of {min}+ before it can go live.</p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          {can(user.role, "edit_posts") && <Link className="wpa-btn wpa-btn-lg" style={{ background: "#fff" }} href="/admin/posts/new">Write a new post</Link>}
+          {can(user.role, "edit_others_posts") && <Link className="wpa-btn wpa-btn-lg" style={{ background: "transparent", color: "#fff", borderColor: "#fff" }} href="/admin/seo">Open SEO overview</Link>}
+          <a className="wpa-btn wpa-btn-lg" style={{ background: "transparent", color: "#fff", borderColor: "#fff" }} href="/" target="_blank">View your site</a>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-cream text-xs uppercase tracking-wider text-muted">
-              <tr><th className="p-3">Title</th><th className="p-3">Game</th><th className="p-3">Status</th><th className="p-3">Published</th></tr>
-            </thead>
-            <tbody>
-              {posts.map((p) => (
-                <tr key={p.id} className="border-t border-line">
-                  <td className="p-3">
-                    <Link href={`/admin/posts/${p.id}`} className="font-semibold hover:text-brand">{p.title}</Link>
-                    <div className="text-xs text-muted">/{p.slug}</div>
-                  </td>
-                  <td className="p-3">{p.categoryName ?? "—"}</td>
-                  <td className="p-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${p.status === "published" ? "bg-green-100 text-green-800" : "bg-stone-200 text-stone-700"}`}>{p.status}</span>
-                  </td>
-                  <td className="whitespace-nowrap p-3 text-muted">{formatDate(p.publishedAt)}</td>
-                </tr>
+      </div>
+      <div className="wpa-dash">
+        <section className="wpa-postbox">
+          <h2>At a Glance</h2>
+          <div className="wpa-postbox-body">
+            <ul style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, listStyle: "none", padding: 0, margin: 0 }}>
+              <li><Link href="/admin/posts?status=published">{n("post", "published")} Posts</Link></li>
+              <li><Link href="/admin/pages">{n("page", "published")} Pages</Link></li>
+              <li><Link href="/admin/posts?status=draft">{n("post", "draft")} Drafts</Link></li>
+              <li><Link href="/admin/comments">{approved?.n ?? 0} Comments</Link></li>
+              <li><Link href="/admin/posts?status=pending">{n("post", "pending")} Pending review</Link></li>
+              <li><Link href="/admin/comments?status=pending">{pending?.n ?? 0} in moderation</Link></li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="wpa-postbox">
+          <h2>SEO Overview <Link href="/admin/seo" style={{ fontWeight: 400, fontSize: 13 }}>Details</Link></h2>
+          <div className="wpa-postbox-body" style={{ display: "flex", gap: 16, alignItems: "center" }}>
+            <ScoreRing score={avg} size={84} />
+            <div style={{ flex: 1 }}>
+              <p style={{ margin: 0 }}><strong>Average score</strong> across {seoRows.length} posts.</p>
+              <p style={{ margin: "6px 0 0" }}>{below.length === 0 ? `All posts score ${min} or more.` : `${below.length} below ${min}:`}</p>
+              <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                {below.slice(0, 4).map((r) => (
+                  <li key={r.id}><Link href={`/admin/posts/${r.id}`}>{r.title}</Link> <ScorePill score={r.score} hasKeyword={!!r.kw} /></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {can(user.role, "edit_posts") && (
+          <section className="wpa-postbox">
+            <h2>Quick Draft</h2>
+            <div className="wpa-postbox-body">
+              <QuickDraft />
+              {drafts.length > 0 && (
+                <>
+                  <p style={{ margin: "14px 0 6px", fontWeight: 600 }}>Your Recent Drafts</p>
+                  <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none", display: "grid", gap: 4 }}>
+                    {drafts.map((d) => (
+                      <li key={d.id}><Link href={`/admin/posts/${d.id}`}>{d.title}</Link> <span style={{ color: "#646970" }}>{fmtDate(d.updatedAt)}</span></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+
+        <section className="wpa-postbox">
+          <h2>Activity</h2>
+          <div className="wpa-postbox-body">
+            <p style={{ margin: "0 0 6px", fontWeight: 600 }}>Recently Published</p>
+            <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 4 }}>
+              {recent.map((p) => (
+                <li key={p.id} style={{ display: "flex", gap: 10 }}>
+                  <span style={{ color: "#646970", minWidth: 90 }}>{fmtDate(p.publishedAt)}</span>
+                  <Link href={`/admin/posts/${p.id}`}>{p.title}</Link>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section>
-        <h2 className="mb-4 font-display text-2xl">Game sections</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {games.map((g) => (
-            <Link key={g.id} href={`/admin/games/${g.id}`} className="flex items-center gap-3 rounded-xl border border-line bg-white p-3 hover:border-ink">
-              <span className="size-4 rounded" style={{ background: g.color }} />
-              <span className="font-semibold">{g.name}</span>
-              <span className="ml-auto text-xs text-muted">/{g.slug}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </div>
+            </ul>
+            <p style={{ margin: "14px 0 6px", fontWeight: 600 }}>Recent Comments</p>
+            {recentComments.length === 0 ? (
+              <p style={{ margin: 0, color: "#646970" }}>No comments yet.</p>
+            ) : (
+              <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 8 }}>
+                {recentComments.map((c) => (
+                  <li key={c.id}>
+                    From <strong>{c.authorName}</strong> on <Link href={`/admin/posts/${c.postId}`}>{c.postTitle}</Link>{" "}
+                    {c.status === "pending" && <span className="wpa-status pending">Pending</span>}
+                    <div style={{ color: "#50575e" }}>{c.content.slice(0, 120)}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

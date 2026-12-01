@@ -1,34 +1,46 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { Category } from "@/db/schema";
 import { saveCategory, type FormState } from "@/app/admin/actions";
-import { Field, inputCls } from "./admin-fields";
+import { MediaPicker } from "./admin/media-picker";
 
-export function CategoryForm({ category, images }: { category: Category; images: string[] }) {
+export function CategoryForm({ category, compact = false }: { category?: Category; compact?: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveCategory, undefined);
+  const [cover, setCover] = useState(category?.coverImage ?? "");
+  const [picking, setPicking] = useState(false);
+  const row = (label: string, field: React.ReactNode, hint?: string) => (
+    <label style={{ display: "grid", gap: 4, marginBottom: 14 }}>
+      <span style={{ fontWeight: 600 }}>{label}</span>
+      {field}
+      {hint && <span className="wpa-desc">{hint}</span>}
+    </label>
+  );
   return (
-    <form action={action} className="space-y-5">
-      <input type="hidden" name="id" value={category.id} />
-      <div className="grid gap-5 sm:grid-cols-[1fr_auto_auto]">
-        <Field label="Name"><input name="name" required defaultValue={category.name} className={inputCls} /></Field>
-        <Field label="Colour"><input type="color" name="color" defaultValue={category.color} className="h-10 w-16 rounded border border-line" /></Field>
-        <Field label="Order"><input type="number" name="sortOrder" defaultValue={category.sortOrder} className={`${inputCls} w-24`} /></Field>
+    <form action={action} key={state?.id ?? "f"} style={{ maxWidth: compact ? undefined : 820 }}>
+      {category && <input type="hidden" name="id" value={category.id} />}
+      {row("Name", <input type="text" name="name" required defaultValue={category?.name} />)}
+      {!category && row("Slug", <input type="text" name="slug" />, "The URL, like /chess. Leave empty to use the name.")}
+      {row("Tagline", <input type="text" name="tagline" defaultValue={category?.tagline} />)}
+      {row("Description (meta description)", <textarea name="description" rows={3} defaultValue={category?.description} />)}
+      <div style={{ display: "flex", gap: 16 }}>
+        {row("Colour", <input type="color" name="color" defaultValue={category?.color ?? "#d4001a"} style={{ width: 60, height: 32 }} />)}
+        {row("Order", <input type="number" name="sortOrder" defaultValue={category?.sortOrder ?? 0} style={{ width: 90 }} />)}
       </div>
-      <Field label="Tagline"><input name="tagline" defaultValue={category.tagline} className={inputCls} /></Field>
-      <Field label="Meta description"><textarea name="description" rows={2} defaultValue={category.description} className={inputCls} /></Field>
-      <Field label="Cover image">
-        <input name="coverImage" list="images" defaultValue={category.coverImage ?? ""} className={inputCls} />
-        <datalist id="images">{images.map((i) => <option key={i} value={i} />)}</datalist>
-      </Field>
-      <Field label="Guide" hint="Markdown">
-        <textarea name="body" rows={24} defaultValue={category.body} className={`${inputCls} font-mono leading-relaxed`} />
-      </Field>
-      <div className="flex items-center gap-4">
-        <button disabled={pending} className="rounded-lg bg-brand px-5 py-2.5 font-bold text-white disabled:opacity-60">{pending ? "Saving…" : "Save"}</button>
-        {state?.error && <p role="alert" className="text-sm font-semibold text-brand-dark">{state.error}</p>}
-        {state?.ok && <p className="text-sm font-semibold text-green-700">{state.ok}</p>}
+      {row(
+        "Cover image",
+        <span style={{ display: "flex", gap: 6 }}>
+          <input type="text" name="coverImage" value={cover} onChange={(e) => setCover(e.target.value)} style={{ flex: 1 }} />
+          <button type="button" className="wpa-btn" onClick={() => setPicking(true)}>Choose</button>
+        </span>,
+      )}
+      {!compact && row("Guide (Markdown)", <textarea name="body" rows={22} defaultValue={category?.body} style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }} />)}
+      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <button className="wpa-btn wpa-btn-primary" disabled={pending}>{pending ? "Saving…" : category ? "Update" : "Add New Category"}</button>
+        {state?.error && <span role="alert" style={{ color: "#c62828" }}>{state.error}</span>}
+        {state?.ok && <span style={{ color: "#1e7e34" }}>{state.ok}</span>}
       </div>
+      {picking && <MediaPicker onClose={() => setPicking(false)} onPick={([m]) => { if (m) setCover(m.url); setPicking(false); }} />}
     </form>
   );
 }
