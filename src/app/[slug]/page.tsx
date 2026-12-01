@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PostCard } from "@/components/post-card";
 import { AffiliateDisclosure, type AffiliateProductData } from "@/components/affiliate-product";
+import { CommentForm } from "@/components/comment-form";
 import { Breadcrumbs } from "@/components/blog/breadcrumbs";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { ShareLinks } from "@/components/blog/share-links";
 import { TocInline, TocSidebar } from "@/components/blog/toc";
 import { ArticleBody, Prose, productIdsIn, renderArticle } from "@/components/prose";
-import { getAllSlugs, getBySlug, getLatestPosts, getPostsInCategory } from "@/lib/content";
+import {
+  getAllSlugs,
+  getApprovedComments,
+  getBySlug,
+  getLatestPosts,
+  getPostTags,
+  getPostsInCategory,
+  getProductsByIds,
+} from "@/lib/content";
 import { readingTime } from "@/lib/markdown";
 import { formatDate, site } from "@/lib/site";
 
@@ -66,6 +76,7 @@ export default async function SlugPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
   const item = await getBySlug(slug);
   if (!item) notFound();
+  if (item.kind === "post" && item.post.type === "page") return <PageView page={item.post} />;
   return item.kind === "post" ? (
     <PostView post={item.post} category={item.category} />
   ) : (
@@ -78,9 +89,13 @@ type PostItem = Extract<Item, { kind: "post" }>;
 
 async function PostView({ post, category }: Pick<PostItem, "post" | "category">) {
   const { parts, toc } = renderArticle(post.body);
-  const products = await loadProducts(productIdsIn(post.body));
-  // `showToc` is the per-post TOC switch from the admin; default on.
-  const showToc = (post as { showToc?: boolean }).showToc !== false && toc.length >= 3;
+  const [products, tags, comments] = await Promise.all([
+    loadProducts(productIdsIn(post.body)),
+    getPostTags(post.id),
+    getApprovedComments(post.id),
+  ]);
+  // `showToc` is the per-post TOC switch in the admin.
+  const showToc = post.showToc && toc.length >= 3;
 
   const latest = await getLatestPosts(20);
   const related = latest.filter((p) => p.slug !== post.slug && p.categorySlug === category?.slug).slice(0, 3);
@@ -108,6 +123,8 @@ async function PostView({ post, category }: Pick<PostItem, "post" | "category">)
     articleSection: category?.name,
     wordCount: post.body.split(/\s+/).filter(Boolean).length,
     timeRequired: `PT${minutes}M`,
+    keywords: tags.length ? tags.map((t) => t.name).join(", ") : undefined,
+    commentCount: comments.length,
     author: { "@type": "Organization", name: site.name, url: site.url },
     publisher: { "@type": "Organization", name: site.name, url: site.url },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -219,6 +236,19 @@ async function PostView({ post, category }: Pick<PostItem, "post" | "category">)
 
           {/* ---------- End of article ---------- */}
           <footer className="mt-14 space-y-8">
+            {tags.length > 0 && (
+              <ul className="flex flex-wrap items-center gap-2" aria-label="Tags">
+                <li className="mr-1 text-xs font-bold uppercase tracking-wider text-muted">Tagged</li>
+                {tags.map((t) => (
+                  <li
+                    key={t.slug}
+                    className="rounded-full border-2 border-ink bg-paper px-3 py-1 text-xs font-semibold shadow-[2px_2px_0_var(--color-ink)]"
+                  >
+                    #{t.name}
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="flex flex-col gap-3 border-y-2 border-ink py-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-display text-lg">Enjoyed this? Pass it on.</p>
               <ShareLinks url={url} title={post.title} />
@@ -245,6 +275,8 @@ async function PostView({ post, category }: Pick<PostItem, "post" | "category">)
               </Link>
             )}
           </footer>
+
+          <Comments postId={post.id} comments={comments} />
         </div>
       </div>
 
@@ -271,13 +303,121 @@ async function PostView({ post, category }: Pick<PostItem, "post" | "category">)
   );
 }
 
-/**
- * Affiliate products referenced by [product id=N] shortcodes. Returns an empty
- * map until the admin's affiliate_product table and getProductsByIds() land.
- */
+/** Affiliate products referenced by [product id=N] shortcodes, keyed by id. */
 async function loadProducts(ids: number[]): Promise<Map<number, AffiliateProductData>> {
-  void ids;
-  return new Map();
+  if (!ids.length) return new Map();
+  const rows = await getProductsByIds(ids);
+  return new Map(rows.map((r) => [r.id, r]));
+}
+
+type CommentRow = Awaited<ReturnType<typeof getApprovedComments>>[number];
+
+function CommentItem({ c, replies }: { c: CommentRow; replies: CommentRow[] }) {
+  const name = c.authorUrl ? (
+    <a href={c.authorUrl} rel="nofollow ugc noopener" target="_blank" className="hover:text-brand">
+      {c.authorName}
+    </a>
+  ) : (
+    c.authorName
+  );
+  return (
+    <li id={`comment-${c.id}`} className="scroll-mt-24">
+      <article className="rounded-2xl border-2 border-ink bg-paper p-5 shadow-[3px_3px_0_var(--color-ink)]">
+        <header className="flex flex-wrap items-center gap-3">
+          <span
+            className="grid size-9 place-items-center rounded-lg font-display text-sm text-white"
+            style={{ background: "var(--accent, var(--color-brand))" }}
+            aria-hidden
+          >
+            {c.authorName.trim().charAt(0).toUpperCase() || "?"}
+          </span>
+          <span className="font-semibold">{name}</span>
+          <time dateTime={c.createdAt.toISOString()} className="text-xs text-muted">
+            {formatDate(c.createdAt)}
+          </time>
+        </header>
+        <p className="mt-3 whitespace-pre-line leading-relaxed">{c.content}</p>
+      </article>
+      {replies.length > 0 && (
+        <ol className="mt-4 space-y-4 border-l-4 pl-5 sm:ml-6" style={{ borderColor: "var(--accent, var(--color-brand))" }}>
+          {replies.map((r) => (
+            <CommentItem key={r.id} c={r} replies={[]} />
+          ))}
+        </ol>
+      )}
+    </li>
+  );
+}
+
+function Comments({ postId, comments }: { postId: number; comments: CommentRow[] }) {
+  const ids = new Set(comments.map((c) => c.id));
+  // One level of threading; replies to replies sit under the top-level comment.
+  const rootOf = (c: CommentRow): number => {
+    let cur = c;
+    const byId = new Map(comments.map((x) => [x.id, x]));
+    while (cur.parentId && ids.has(cur.parentId)) cur = byId.get(cur.parentId)!;
+    return cur.id;
+  };
+  const top = comments.filter((c) => !c.parentId || !ids.has(c.parentId));
+  const replies = new Map<number, CommentRow[]>();
+  for (const c of comments) {
+    if (top.includes(c)) continue;
+    const r = rootOf(c);
+    replies.set(r, [...(replies.get(r) ?? []), c]);
+  }
+  return (
+    <section id="comments" className="mt-16 scroll-mt-24" aria-labelledby="comments-heading">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <h2 id="comments-heading" className="font-display text-3xl">
+          {comments.length ? `${comments.length} ${comments.length === 1 ? "comment" : "comments"}` : "Join the table talk"}
+        </h2>
+      </div>
+      {top.length > 0 ? (
+        <ol className="mb-10 space-y-5">
+          {top.map((c) => (
+            <CommentItem key={c.id} c={c} replies={replies.get(c.id) ?? []} />
+          ))}
+        </ol>
+      ) : (
+        <p className="mb-6 text-muted">No comments yet. Got a house rule or a winning move? Be the first to share it.</p>
+      )}
+      <div className="rounded-2xl border-2 border-ink bg-board p-5 shadow-[4px_4px_0_var(--color-ink)] sm:p-6">
+        <p className="mb-4 font-display text-lg">Leave a comment</p>
+        {/* The form stamps the render time (spam check), so it renders in the browser. */}
+        <Suspense fallback={<div className="h-72 animate-pulse rounded-xl bg-white/60" aria-hidden />}>
+          <CommentForm postId={postId} />
+        </Suspense>
+      </div>
+    </section>
+  );
+}
+
+/** A standalone page (About, Contact…) created in the admin: no blog chrome. */
+async function PageView({ page }: { page: PostItem["post"] }) {
+  const { parts } = renderArticle(page.body);
+  const products = await loadProducts(productIdsIn(page.body));
+  return (
+    <article>
+      <header className="relative overflow-hidden bg-ink text-white">
+        <div className="board-grid absolute inset-0" aria-hidden />
+        <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-8">
+          <Breadcrumbs
+            items={[
+              { name: "Home", href: "/" },
+              { name: page.title, href: `/${page.slug}` },
+            ]}
+            className="text-white/75"
+          />
+          <h1 className="mt-8 font-display text-4xl leading-tight sm:text-5xl">{page.title}</h1>
+          {page.excerpt && <p className="mt-4 max-w-2xl text-lg text-white/80">{page.excerpt}</p>}
+        </div>
+        <div className="board-edge relative h-3" aria-hidden />
+      </header>
+      <div className="mx-auto max-w-3xl px-4 py-12">
+        <ArticleBody parts={parts} products={products} />
+      </div>
+    </article>
+  );
 }
 
 async function CategoryView({ category }: { category: Extract<Item, { kind: "category" }>["category"] }) {
