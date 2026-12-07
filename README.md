@@ -44,7 +44,8 @@ npm run dev
 
 ## Deploying (Vercel)
 
-1. Import the repo and connect a Neon database (the Vercel Neon integration sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`). Set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the production URL.
+1. Import the repo and connect a Neon database (the Vercel Neon integration sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`). Set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and `BETTER_AUTH_URL` (the production URL). `NEXT_PUBLIC_SITE_URL` is optional: the sitemap, robots.txt and canonical URLs use it if set, otherwise the project's production custom domain, and never a `*.vercel.app` address (fallback `https://monopolygameclub.com`). Requests to `monopolygameclub.vercel.app` redirect to that domain, except `/admin` and `/api`.
+   - Old WordPress sitemap addresses (`/sitemap_index.xml`, `/wp-sitemap.xml`, `/post-sitemap.xml` and the like) redirect to `/sitemap.xml`, which lists only final URLs: anything in Tools › Redirects or the fixed WordPress redirects in `src/lib/legacy-redirects.ts` is left out.
 2. Vercel runs `npm run vercel-build`, which applies pending migrations, seeds the content if the database is empty (or refreshes seeded articles nobody has edited when `CONTENT_VERSION` in `scripts/seed.ts` goes up), then runs `next build`. Pages are prerendered from the database, so migrations must run first.
 3. Optional environment variables:
    - `RESEND_API_KEY` and `EMAIL_FROM` send "Lost your password?" emails through [Resend](https://resend.com). Without them, an administrator can create a reset link under Users.
