@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { LEGACY_PAGE_REDIRECTS, LEGACY_SITEMAP_REDIRECTS } from "./src/lib/legacy-redirects";
+import { VERCEL_PRODUCTION_HOST, resolveSiteUrl } from "./src/lib/site-url";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -15,17 +17,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Keep links from the old WordPress site working.
   async redirects() {
-    return [
-      { source: "/2021/05/25/chess-game-understanding-chess-pieces", destination: "/chess-game-understanding-chess-pieces", permanent: true },
-      { source: "/monopoly-2", destination: "/monopoly", permanent: true },
-      { source: "/category/:slug", destination: "/:slug", permanent: true },
-      { source: "/feed", destination: "/blog", permanent: false },
-      { source: "/wp-admin/:path*", destination: "/admin", permanent: false },
-      { source: "/wp-login.php", destination: "/admin/login", permanent: false },
-      { source: "/:slug/amp", destination: "/:slug", permanent: true },
+    const siteUrl = resolveSiteUrl();
+    // Send the vercel.app address to the real domain so search engines only see
+    // one copy of the site. /admin and /api stay put so signing in keeps working
+    // wherever BETTER_AUTH_URL points.
+    // (resolveSiteUrl never returns a vercel.app address, so this can't loop.)
+    const onVercelHost = [{ type: "host" as const, value: VERCEL_PRODUCTION_HOST }];
+    const hostRedirects = [
+      { source: "/", destination: `${siteUrl}/`, permanent: true, has: onVercelHost },
+      { source: "/:path((?!admin(?:/|$)|api/|_next/).+)", destination: `${siteUrl}/:path`, permanent: true, has: onVercelHost },
     ];
+    // Keep links (and sitemap URLs) from the old WordPress site working.
+    return [...hostRedirects, ...LEGACY_SITEMAP_REDIRECTS, ...LEGACY_PAGE_REDIRECTS];
   },
 };
 

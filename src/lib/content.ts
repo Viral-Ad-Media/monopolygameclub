@@ -2,7 +2,8 @@ import "server-only";
 import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { affiliateProduct, category, comment, post, postTag, tag } from "@/db/schema";
+import { REDIRECTS_TAG } from "@/lib/redirects";
+import { affiliateProduct, category, comment, post, postTag, redirect, tag } from "@/db/schema";
 
 export const CONTENT_TAG = "content";
 
@@ -88,6 +89,15 @@ export async function getAllSlugs() {
     .select({ slug: category.slug, updatedAt: category.updatedAt })
     .from(category);
   return [...cats, ...posts];
+}
+
+/** Sources in the redirect manager (lowercase, no trailing slash), so the sitemap can leave them out. */
+export async function getRedirectSources() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(REDIRECTS_TAG);
+  const rows = await db.select({ source: redirect.source }).from(redirect);
+  return rows.map((r) => (r.source.replace(/(.)\/+$/, "$1") || "/").toLowerCase());
 }
 
 /** Affiliate products for [product id=N] shortcodes. */
