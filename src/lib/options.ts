@@ -71,7 +71,7 @@ async function readOptions(keys: Key[]) {
 /** Cached for the public site. */
 export async function getSettings(): Promise<Settings> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(OPTIONS_TAG);
   try {
     return await readOptions(Object.keys(DEFAULT_SETTINGS) as Key[]);

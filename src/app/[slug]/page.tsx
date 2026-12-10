@@ -21,6 +21,7 @@ import {
   getProductsByIds,
 } from "@/lib/content";
 import { readingTime } from "@/lib/markdown";
+import { followRedirect } from "@/lib/redirect-rules";
 import { formatDate, site } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -74,6 +75,8 @@ export const instant = false;
 
 export default async function SlugPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
+  // A redirect manager rule for this URL wins over a page with the same slug, as it did in the proxy.
+  await followRedirect(`/${slug}`);
   const item = await getBySlug(slug);
   if (!item) notFound();
   if (item.kind === "post" && item.post.type === "page") return <PageView page={item.post} />;

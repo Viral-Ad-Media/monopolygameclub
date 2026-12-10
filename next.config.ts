@@ -3,6 +3,11 @@ import { LEGACY_PAGE_REDIRECTS, LEGACY_SITEMAP_REDIRECTS } from "./src/lib/legac
 import { VERCEL_PRODUCTION_HOST, resolveSiteUrl } from "./src/lib/site-url";
 
 const nextConfig: NextConfig = {
+  images: {
+    // Vercel bills each generated image variant. Keep a variant for 31 days once it has
+    // been made. The default is far shorter, so the same images were regenerated all month.
+    minimumCacheTTL: 2678400,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
