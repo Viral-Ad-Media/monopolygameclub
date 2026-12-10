@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { getCategories, getLatestPosts } from "@/lib/content";
 import { getSettings, type Widget } from "@/lib/options";
 import { site } from "@/lib/site";
@@ -41,6 +42,9 @@ async function FooterWidget({ w }: { w: Widget }) {
 
 export async function Footer() {
   "use cache";
+  // Without this the footer uses the default 15-minute lifetime, which made every page
+  // (it is on all of them) re-render that often. Admin saves refresh it through its tags.
+  cacheLife("days");
   const settings = await getSettings();
   const widgets = settings.widgets.footer;
   const cols = widgets.length + (settings.menus.footer.length ? 1 : 0);
