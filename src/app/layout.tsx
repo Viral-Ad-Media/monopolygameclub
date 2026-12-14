@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo_Black, Inter } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -19,6 +19,12 @@ export const metadata: Metadata = {
   description: site.description,
   openGraph: { siteName: site.name, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
+  applicationName: site.name,
+  appleWebApp: { title: site.shortName },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fbf7ee",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
